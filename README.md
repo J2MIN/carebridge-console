@@ -51,8 +51,17 @@ main에 push하면 `.github/workflows/deploy.yml`이 빌드·배포합니다.
 3. `Settings → Pages → Build and deployment → Source`를 **GitHub Actions**로 변경
 4. Actions 탭에서 배포 확인 → 공개 URL: `https://j2min.github.io/carebridge-console/`
 
-발표 때는 이 URL을 QR 코드로 만들어 슬라이드 11에 넣으면 청중이 각자 휴대폰에서 바로
-만져볼 수 있습니다.
+### 슬라이드용 QR 코드
+
+`docs/` 에 준비돼 있습니다. 오류정정 레벨 H로 만들어서 프로젝터·인쇄물에서도 읽힙니다.
+
+| 파일 | 용도 |
+|---|---|
+| `docs/qr-slide-card.png` | 슬라이드 11에 바로 올리는 카드 (QR + URL + 안내 문구, 배경 투명) |
+| `docs/qr-plain.png` | QR만 (1800×1800) — 문구를 직접 쓰고 싶을 때 |
+| `docs/qr-plain.svg` | 벡터 (PowerPoint 365 / Keynote에서 무손실 확대) |
+
+URL이 바뀌면 `scripts/make-qr.py` 의 `URL` 값을 고치고 다시 실행하면 됩니다.
 
 > 참고: 별도 저장소 `J2MIN/carebridge`에 이전 버전 CareBridge 데모가
 > `https://j2min.github.io/carebridge/`로 살아 있습니다. 이 저장소는 그것을 건드리지
