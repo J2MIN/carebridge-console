@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { Patient } from '../data/types'
 import { useT } from '../lang'
+import { maskName } from '../lib/mask'
 
 const PAGE = 200
 
@@ -8,7 +9,7 @@ const PAGE = 200
  * The "before" screen: a complete, correct, entirely unhelpful registry. It
  * deliberately carries no risk signal — that absence is the problem statement.
  */
-export function Registry({ patients }: { patients: Patient[] }) {
+export function Registry({ patients, masked }: { patients: Patient[]; masked: boolean }) {
   const { t } = useT()
   const [q, setQ] = useState('')
   const [limit, setLimit] = useState(PAGE)
@@ -67,7 +68,7 @@ export function Registry({ patients }: { patients: Patient[] }) {
               {rows.map((p) => (
                 <tr key={p.id}>
                   <td className="mono">{p.id}</td>
-                  <td>{p.name}</td>
+                  <td>{maskName(p.name, masked)}</td>
                   <td className="tnum">{p.age}</td>
                   <td style={{ color: 'var(--muted)' }}>{p.ward}</td>
                   <td>

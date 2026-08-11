@@ -160,6 +160,43 @@ const en: Dict = {
   'about.b4.b':
     'Not a diagnosis, not a medical device, not a replacement for a physician. It is triage and coordination: it orders a worklist and a human decides. The 50–70% administrative-time reduction in our deck is a pilot target to validate, not a measured result.',
   'about.footer': 'Group 05 · UEF Vietnam × South Korea · 2025',
+
+  'banner.invisible':
+    '{n} of them have no booked visit at all — under today’s process nobody would call them.',
+  'card.noVisit': 'No visit booked',
+
+  'sources.label': 'Synced sources',
+  'sources.list': 'HIS/EMR · home BP monitors · appointment system',
+  'sources.sync': 'last sync today {time}',
+
+  'history.title': 'Nightly scans, last 7 days',
+  'history.note': 'Synthetic demo history · runs unattended at 02:00',
+  'history.today': 'today',
+  'history.flagged': 'flagged',
+
+  'sms.title': 'Review the message before sending',
+  'sms.channel': 'SMS · Zalo',
+  'sms.to': 'To',
+  'sms.body':
+    '{ward} health station: Dear {name}, it is time for your {med}. Please take it on schedule and measure your blood pressure today. Support: 028 1234 5678.',
+  'sms.note': 'Patients receive this in Vietnamese, their registered language.',
+  'sms.send': 'Send message',
+
+  'fb.title': 'Override feedback',
+  'fb.hint': 'A reason repeated twice or more becomes a candidate for an operational fix.',
+  'fb.action.device': '{n} measurement errors → check the BP monitors in that ward',
+  'fb.action.contacted': '{n} contacts made outside the system → connect the call log',
+  'fb.action.specialist': '{n} under specialist care → sync referral status',
+  'fb.action.clinical': '{n} clinical overrides → review the thresholds',
+
+  'mask.on': 'Hide names',
+  'mask.off': 'Show names',
+  'access.title': 'Access log',
+  'access.entry': 'opened {name}’s record',
+  'access.note': 'Opening a patient record is written to the access log.',
+
+  'a11y.scanDone': 'Scan complete. {n} patients need a decision today.',
+  'a11y.hint': '↑ ↓ to move between patients, Enter to open, Esc to close',
 }
 
 const ko: Dict = {
@@ -317,6 +354,42 @@ const ko: Dict = {
   'about.b4.b':
     '진단이 아니고, 의료기기가 아니며, 의사를 대체하지 않습니다. 선별과 조정입니다. 발표 자료의 행정시간 50~70% 절감은 측정된 결과가 아니라 파일럿에서 검증할 목표입니다.',
   'about.footer': '5조 · UEF 베트남 × 대한민국 · 2025',
+
+  'banner.invisible': '이 중 {n}명은 다음 예약이 아예 없습니다 — 현행 방식에서는 아무도 이들에게 연락하지 않습니다.',
+  'card.noVisit': '예약 없음',
+
+  'sources.label': '연동된 데이터 소스',
+  'sources.list': 'HIS/EMR · 가정용 혈압계 · 예약 시스템',
+  'sources.sync': '마지막 동기화 오늘 {time}',
+
+  'history.title': '최근 7일 야간 스캔',
+  'history.note': '데모용 합성 이력 · 매일 02:00 자동 실행',
+  'history.today': '오늘',
+  'history.flagged': '선별',
+
+  'sms.title': '발송할 메시지 확인',
+  'sms.channel': 'SMS · Zalo',
+  'sms.to': '수신',
+  'sms.body':
+    '{ward} 보건소: {name} 님, {med} 복약 시간입니다. 정해진 시간에 복용하시고 오늘 혈압을 측정해 주세요. 문의 028 1234 5678.',
+  'sms.note': '실제 발송은 환자 등록 언어인 베트남어로 나갑니다.',
+  'sms.send': '메시지 발송',
+
+  'fb.title': '기각 피드백',
+  'fb.hint': '같은 사유가 2건 이상 누적되면 운영 조치 후보로 올라갑니다.',
+  'fb.action.device': '측정 오류 {n}건 → 해당 지역 혈압계 점검 필요',
+  'fb.action.contacted': '시스템 외부 연락 {n}건 → 통화 기록 연동 필요',
+  'fb.action.specialist': '전문 진료 중 {n}건 → 의뢰 상태 동기화 필요',
+  'fb.action.clinical': '임상적 판단 {n}건 → 임계값 재검토 대상',
+
+  'mask.on': '이름 가리기',
+  'mask.off': '이름 표시',
+  'access.title': '접근 기록',
+  'access.entry': '{name} 기록 열람',
+  'access.note': '환자 기록을 열면 접근 기록에 남습니다.',
+
+  'a11y.scanDone': '스캔 완료. {n}명이 오늘 판단이 필요합니다.',
+  'a11y.hint': '↑ ↓ 로 환자 이동, Enter로 열기, Esc로 닫기',
 }
 
 const vi: Dict = {
@@ -474,6 +547,43 @@ const vi: Dict = {
   'about.b4.b':
     'Không chẩn đoán, không phải thiết bị y tế, không thay thế bác sĩ. Đây là phân loại và điều phối: nó sắp thứ tự công việc, con người quyết định. Mức giảm 50–70% thời gian hành chính trong bài trình bày là mục tiêu cần kiểm chứng, không phải kết quả đã đo.',
   'about.footer': 'Nhóm 05 · UEF Việt Nam × Hàn Quốc · 2025',
+
+  'banner.invisible':
+    '{n} người trong số này không có lịch hẹn nào — với cách làm hiện tại sẽ không ai gọi họ.',
+  'card.noVisit': 'Chưa có hẹn',
+
+  'sources.label': 'Nguồn dữ liệu đã kết nối',
+  'sources.list': 'HIS/EMR · máy đo huyết áp tại nhà · hệ thống lịch hẹn',
+  'sources.sync': 'đồng bộ lần cuối hôm nay {time}',
+
+  'history.title': 'Quét ban đêm, 7 ngày gần nhất',
+  'history.note': 'Lịch sử mô phỏng cho demo · tự chạy lúc 02:00',
+  'history.today': 'hôm nay',
+  'history.flagged': 'được đánh dấu',
+
+  'sms.title': 'Kiểm tra tin nhắn trước khi gửi',
+  'sms.channel': 'SMS · Zalo',
+  'sms.to': 'Gửi tới',
+  'sms.body':
+    'Trạm y tế {ward}: Chào ông/bà {name}, đã đến lịch uống {med}. Vui lòng uống đúng giờ và đo huyết áp hôm nay. Cần hỗ trợ xin gọi 028 1234 5678.',
+  'sms.note': 'Bệnh nhân nhận tin bằng tiếng Việt, ngôn ngữ đã đăng ký.',
+  'sms.send': 'Gửi tin nhắn',
+
+  'fb.title': 'Phản hồi từ việc bỏ qua',
+  'fb.hint': 'Một lý do lặp lại từ 2 lần trở lên sẽ thành đề xuất khắc phục vận hành.',
+  'fb.action.device': '{n} lỗi thiết bị đo → kiểm tra máy đo huyết áp tại phường đó',
+  'fb.action.contacted': '{n} lần liên hệ ngoài hệ thống → kết nối nhật ký cuộc gọi',
+  'fb.action.specialist': '{n} ca đang điều trị chuyên khoa → đồng bộ trạng thái chuyển tuyến',
+  'fb.action.clinical': '{n} lần nhận định lâm sàng khác → xem lại ngưỡng',
+
+  'mask.on': 'Ẩn tên',
+  'mask.off': 'Hiện tên',
+  'access.title': 'Nhật ký truy cập',
+  'access.entry': 'đã mở hồ sơ của {name}',
+  'access.note': 'Mỗi lần mở hồ sơ bệnh nhân đều được ghi vào nhật ký truy cập.',
+
+  'a11y.scanDone': 'Quét xong. {n} bệnh nhân cần quyết định hôm nay.',
+  'a11y.hint': '↑ ↓ để chuyển bệnh nhân, Enter để mở, Esc để đóng',
 }
 
 const DICTS: Record<Lang, Dict> = { en, ko, vi }

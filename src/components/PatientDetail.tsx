@@ -1,14 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Patient } from '../data/types'
 import type { Assessment } from '../engine/risk'
 import { BAND_COLOR, factorText } from '../lib/display'
 import { DISMISS_REASONS, type DecisionCode, type Decision } from '../lib/decisions'
 import { useT } from '../lang'
 import { TrendChart } from './Charts'
+import { SmsPreview } from './SmsPreview'
 
 interface Props {
   patient: Patient
   assessment: Assessment
+  /** Patient name after the name-hiding toggle has been applied. */
+  displayName: string
   decision?: Decision
   onDecide: (code: DecisionCode, reasonKey?: string) => void
   onClose: () => void
@@ -27,9 +30,22 @@ const ACTION_FOR_REC: Record<Assessment['recommended'], DecisionCode> = {
   routine_followup: 'call',
 }
 
-export function PatientDetail({ patient: p, assessment: a, decision, onDecide, onClose }: Props) {
+export function PatientDetail({
+  patient: p,
+  assessment: a,
+  displayName,
+  decision,
+  onDecide,
+  onClose,
+}: Props) {
   const { t } = useT()
   const [dismissing, setDismissing] = useState(false)
+  const [sending, setSending] = useState(false)
+  const rootRef = useRef<HTMLElement>(null)
+  // Move focus into the panel when it opens — on mobile it covers the screen.
+  useEffect(() => {
+    rootRef.current?.focus({ preventScroll: true })
+  }, [p.id])
   const band = BAND_COLOR[a.band]
   const series = [...p.readings].sort((x, y) => y.weeksAgo - x.weeksAgo)
   const glucose = series.map((r) => r.glucose).filter((g): g is number => g !== null)
@@ -37,10 +53,17 @@ export function PatientDetail({ patient: p, assessment: a, decision, onDecide, o
   const maxPts = Math.max(...a.factors.map((f) => f.points), 1)
 
   return (
-    <aside className="detail" style={{ ['--band' as string]: band }}>
+    <aside
+      className="detail"
+      ref={rootRef}
+      tabIndex={-1}
+      role="region"
+      aria-label={displayName}
+      style={{ ['--band' as string]: band }}
+    >
       <div className="detail__head">
         <div>
-          <h2>{p.name}</h2>
+          <h2>{displayName}</h2>
           <p>
             {p.age} · {p.sex === 'F' ? '♀' : '♂'} · {p.ward} · <span className="mono">{p.id}</span>
           </p>
@@ -179,7 +202,7 @@ export function PatientDetail({ patient: p, assessment: a, decision, onDecide, o
               </button>
               <button
                 className={primary === 'reminder' ? 'act act--primary' : 'act'}
-                onClick={() => onDecide('reminder')}
+                onClick={() => setSending(true)}
               >
                 💬 {t('action.reminder')}
               </button>
@@ -201,6 +224,18 @@ export function PatientDetail({ patient: p, assessment: a, decision, onDecide, o
           }}
         />
       )}
+
+      {sending && (
+        <SmsPreview
+          patient={p}
+          displayName={displayName}
+          onCancel={() => setSending(false)}
+          onSend={() => {
+            setSending(false)
+            onDecide('reminder')
+          }}
+        />
+      )}
     </aside>
   )
 }
@@ -214,14 +249,34 @@ function DismissDialog({
 }) {
   const { t } = useT()
   const [picked, setPicked] = useState<string | null>(null)
+  const firstRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => firstRef.current?.focus(), [])
   return (
-    <div className="mask" role="dialog" aria-modal="true">
+    <div
+      className="mask"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('dismiss.title')}
+      // Escape must close this dialog, not the whole patient panel behind it.
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation()
+          onCancel()
+        }
+      }}
+    >
       <div className="modal">
         <h2>{t('dismiss.title')}</h2>
         <p>{t('dismiss.body')}</p>
         <div className="reasons">
-          {DISMISS_REASONS.map((r) => (
-            <button key={r} className="reason" data-on={picked === r} onClick={() => setPicked(r)}>
+          {DISMISS_REASONS.map((r, i) => (
+            <button
+              key={r}
+              ref={i === 0 ? firstRef : undefined}
+              className="reason"
+              data-on={picked === r}
+              onClick={() => setPicked(r)}
+            >
               {t(r)}
             </button>
           ))}

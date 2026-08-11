@@ -1,0 +1,16 @@
+{
+  "name": "CareBridge — Triage Console",
+  "short_name": "CareBridge",
+  "description": "AI decision support prototype for community health stations. Synthetic demo data.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#081B2A",
+  "theme_color": "#081B2A",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
