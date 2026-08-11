@@ -19,8 +19,11 @@ export function SmsPreview({ patient, displayName, onCancel, onSend }: Props) {
   const sendRef = useRef<HTMLButtonElement>(null)
   useEffect(() => sendRef.current?.focus(), [])
 
-  const ward = patient.ward.split(',').slice(-1)[0].trim()
-  const body = t('sms.body', { ward, name: displayName, med: patient.meds[0] })
+  const body = t('sms.body', {
+    ward: t('app.stationShort'),
+    name: displayName,
+    med: patient.meds[0],
+  })
 
   return (
     <div

@@ -14,8 +14,22 @@ console.log(`records: ${TOTAL_RECORDS}`)
 console.log(`flagged (>=28): ${priority.length + watch.length}   priority (>=40): ${priority.length}   watch: ${watch.length}`)
 console.log('')
 for (const { p, a } of scored.slice(0, 22)) {
-  const top = a.factors.slice(0, 3).map((f) => `${f.code}+${f.points}`).join(' ')
+  const proj = a.projection
+    ? `→${a.projection.sbp ?? '-'}mmHg/${a.projection.glucose ?? '-'}mmol`.padEnd(20)
+    : ''.padEnd(20)
   console.log(
-    `${String(a.score).padStart(3)} ${a.band.padEnd(9)} ${p.name.padEnd(20)} ${p.conditions.join('/').padEnd(10)} ${a.recommended.padEnd(17)} ${top}`,
+    `${String(a.score).padStart(3)} ${a.band.padEnd(9)} drop ${String(a.dropoutRisk).padStart(3)}% ${p.name.padEnd(20)} ${proj} ${a.recommended}`,
   )
 }
+
+// The dropout heuristic must separate the flagged cases from the controlled
+// population, otherwise the number is decoration.
+const dropouts = scored.map((s) => s.a.dropoutRisk)
+const flaggedDrop = scored.filter((s) => s.a.score >= 28).map((s) => s.a.dropoutRisk)
+const quietDrop = scored.filter((s) => s.a.score < 28).map((s) => s.a.dropoutRisk)
+const avg = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.length)
+console.log('')
+console.log(
+  `dropout risk — all avg ${avg(dropouts)}% | flagged avg ${avg(flaggedDrop)}% (max ${Math.max(...flaggedDrop)}) | controlled avg ${avg(quietDrop)}% (max ${Math.max(...quietDrop)})`,
+)
+console.log(`projections attached: ${scored.filter((s) => s.a.projection).length}`)

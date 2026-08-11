@@ -51,6 +51,12 @@ export function PatientDetail({
   const glucose = series.map((r) => r.glucose).filter((g): g is number => g !== null)
   const primary = ACTION_FOR_REC[a.recommended]
   const maxPts = Math.max(...a.factors.map((f) => f.points), 1)
+  const sbpProjection =
+    a.projection && a.projection.sbp !== null ? { value: a.projection.sbp, weeks: a.projection.weeks } : null
+  const gluProjection =
+    a.projection && a.projection.glucose !== null
+      ? { value: a.projection.glucose, weeks: a.projection.weeks }
+      : null
 
   return (
     <aside
@@ -115,17 +121,42 @@ export function PatientDetail({
       </div>
 
       <div className="section">
+        <div className="section__title">{t('detail.dropout')}</div>
+        <div className="meter">
+          <div className="meter__head">
+            <span className="meter__value tnum" data-hot={a.dropoutRisk >= 60}>
+              {a.dropoutRisk}%
+            </span>
+            <div className="meter__track">
+              <div
+                className="meter__fill"
+                data-hot={a.dropoutRisk >= 60}
+                style={{ width: `${a.dropoutRisk}%` }}
+              />
+            </div>
+          </div>
+          <p className="meter__note">{t('detail.dropoutNote')}</p>
+        </div>
+      </div>
+
+      <div className="section">
         <div className="section__title">{t('detail.bpChart')}</div>
         <div className="chart">
           <TrendChart
             values={series.map((r) => r.sbp)}
             color="var(--coral)"
             unitId={`sbp-${p.id}`}
+            projection={sbpProjection}
             thresholds={[
               { value: 140, label: '140', color: '#ffd166' },
               { value: 180, label: '180', color: '#ff6b5f' },
             ]}
           />
+          {sbpProjection && (
+            <p className="chart__note">
+              ↗ {t('detail.projection', { sbp: sbpProjection.value, weeks: sbpProjection.weeks })}
+            </p>
+          )}
         </div>
       </div>
 
@@ -138,11 +169,21 @@ export function PatientDetail({
               color="var(--blue)"
               decimals={1}
               unitId={`glu-${p.id}`}
+              projection={gluProjection}
               thresholds={[
                 { value: 7, label: '7.0', color: '#ffd166' },
                 { value: 11, label: '11.0', color: '#ff6b5f' },
               ]}
             />
+            {gluProjection && (
+              <p className="chart__note">
+                ↗{' '}
+                {t('detail.projectionGlu', {
+                  glucose: gluProjection.value.toFixed(1),
+                  weeks: gluProjection.weeks,
+                })}
+              </p>
+            )}
           </div>
         </div>
       )}

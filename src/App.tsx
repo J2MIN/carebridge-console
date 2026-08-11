@@ -31,6 +31,18 @@ const WATCH_MIN = 28
 const MIN_PER_CHART = 6
 /** The nightly batch window; shown as the last sync time. */
 const SYNC_TIME = '02:14'
+/** Health workers assigned to this ward station — the caseload denominator. */
+const STAFF_COUNT = 3
+/** Slide 12, listed without per-person role claims (the deck splits three roles across seven). */
+const TEAM = [
+  'NGUYỄN VÕ NHẬT HUY',
+  'TRẦN THỊ BẠCH DƯƠNG',
+  'TRỊNH GIA HÂN',
+  'TRẦN NGUYỄN VÂN ANH',
+  'NGUYỄN THỊ NHƯ QUỲNH',
+  '김지민 (KIM JIMIN)',
+  '김채영 (KIM CHAEYOUNG)',
+]
 const NARROW = '(max-width: 1079px)'
 
 function detectLang(): Lang {
@@ -181,6 +193,11 @@ export default function App() {
 
   const hoursBefore = Math.round((TOTAL_RECORDS * MIN_PER_CHART) / 60)
   const hoursAfter = ((flaggedCount * MIN_PER_CHART) / 60).toFixed(1)
+  // Head start only means something for patients who had a visit booked at all.
+  const withVisit = priority.filter((e) => e.a.leadDays !== null)
+  const avgLead = withVisit.length
+    ? Math.round(withVisit.reduce((sum, e) => sum + (e.a.leadDays ?? 0), 0) / withVisit.length)
+    : 0
   const nights = useMemo(() => scanHistory(flaggedCount, lang), [flaggedCount, lang])
 
   return (
@@ -271,6 +288,11 @@ export default function App() {
                 <Kpi label={t('kpi.today')} value={String(priority.length)} accent />
                 <Kpi label={t('kpi.reviewed')} value={`${decisions.length}`} />
                 <Kpi
+                  label={t('kpi.lead')}
+                  value={t('kpi.lead.value', { n: avgLead })}
+                  note={t('kpi.lead.note')}
+                />
+                <Kpi
                   label={t('kpi.workload')}
                   value={t('kpi.workload.value', { after: hoursAfter, before: hoursBefore })}
                   note={t('kpi.workload.note')}
@@ -285,8 +307,14 @@ export default function App() {
           {view === 'registry' ? (
             <section>
               <h1 className="headline">{t('registry.title')}</h1>
-              <p className="subline">{t('registry.sub', { n: TOTAL_RECORDS.toLocaleString() })}</p>
+              <p className="subline">
+                {t('registry.sub', { n: TOTAL_RECORDS.toLocaleString() })}
+                <span className="caseload">
+                  {t('registry.caseload', { n: Math.round(TOTAL_RECORDS / STAFF_COUNT) })}
+                </span>
+              </p>
               <div className="notice">{t('registry.hint', { hours: hoursBefore })}</div>
+              <VietnamStats />
               {phase !== 'scanning' && (
                 <button
                   className={phase === 'pre' ? 'cta' : 'cta cta--ghost'}
@@ -577,6 +605,31 @@ function AccessLog({ accesses, show }: { accesses: Access[]; show: (n: string) =
   )
 }
 
+/** The deck's slide 3 numbers, on screen rather than only in the talk track. */
+function VietnamStats() {
+  const { t } = useT()
+  return (
+    <div className="stats">
+      <div className="stats__title">{t('stats.title')}</div>
+      <ul>
+        <li>
+          <b>70%+</b> {t('stats.ncd')}
+        </li>
+        <li>
+          <b>77%</b> {t('stats.deaths')}
+        </li>
+        <li>
+          <b>56.9%</b> {t('stats.htn')}
+        </li>
+        <li>
+          <b>70%</b> {t('stats.dm')}
+        </li>
+      </ul>
+      <p className="stats__source">{t('stats.source')}</p>
+    </div>
+  )
+}
+
 function About({ onClose }: { onClose: () => void }) {
   const { t } = useT()
   return (
@@ -584,12 +637,21 @@ function About({ onClose }: { onClose: () => void }) {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <h2>{t('about.title')}</h2>
         <div className="abouts">
-          {['b1', 'b2', 'b3', 'b4'].map((b) => (
+          {['b0', 'b1', 'b2', 'b3', 'b5', 'b4'].map((b) => (
             <div key={b} className="about">
               <h3>{t(`about.${b}.h`)}</h3>
               <p>{t(`about.${b}.b`)}</p>
             </div>
           ))}
+          <div className="about">
+            <h3>{t('about.team.h')}</h3>
+            <p>{t('about.team.roles')}</p>
+            <ul className="team">
+              {TEAM.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </div>
         </div>
         <div className="modal__foot">
           <button className="cta cta--ghost" onClick={onClose} autoFocus>

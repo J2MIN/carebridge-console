@@ -8,7 +8,8 @@ type Dict = Record<string, string>
 const en: Dict = {
   'app.name': 'CareBridge',
   'app.tagline': 'Connect the data. Prioritize the right people.',
-  'app.station': 'Bình Thạnh Ward Health Station · Demo',
+  'app.station': 'Ward 11 Health Station, Bình Thạnh · Demo',
+  'app.stationShort': 'Ward 11',
   'app.role': 'Signed in as ward health worker',
 
   'disclaimer': 'Synthetic data · Decision support only · Not a diagnostic device',
@@ -20,7 +21,8 @@ const en: Dict = {
   'registry.title': 'Chronic disease registry',
   'registry.sub': '{n} active records. Which of them needs you today?',
   'registry.hint':
-    'This is the current reality: the data exists, but nothing points to where to start. Reading every chart at ~6 minutes each is about {hours} hours of screening work per day.',
+    'This is the current reality: the data exists, but nothing points to where to start. Reading every chart at ~6 minutes each would take about {hours} hours — which is why nobody does it.',
+  'registry.caseload': '3 health workers assigned · roughly {n} records each',
   'registry.search': 'Search by name or record ID',
   'registry.showing': 'Showing {shown} of {total}',
   'registry.scan': 'Run tonight’s automated scan',
@@ -60,9 +62,12 @@ const en: Dict = {
   'kpi.flagged': 'Flagged tonight',
   'kpi.today': 'Need action today',
   'kpi.reviewed': 'Decisions logged',
-  'kpi.workload': 'Daily screening workload',
+  'kpi.workload': 'Screening a full sweep',
   'kpi.workload.value': '{after} h vs {before} h',
-  'kpi.workload.note': 'Screening step only, at 6 min per chart.',
+  'kpi.workload.note': 'Screening step only, 6 min per chart.',
+  'kpi.lead': 'Avg. head start',
+  'kpi.lead.value': '{n} days',
+  'kpi.lead.note': 'Days before the next booked visit.',
 
   'band.critical': 'Critical',
   'band.high': 'High',
@@ -96,6 +101,12 @@ const en: Dict = {
   'detail.decision': 'Your decision',
   'detail.notDiagnosis':
     'CareBridge does not diagnose and does not decide. It orders the worklist and shows its reasons — the clinical decision stays with you.',
+  'detail.projection': 'If the trend holds, systolic BP reaches {sbp} mmHg in {weeks} weeks',
+  'detail.projectionGlu': 'If the trend holds, fasting glucose reaches {glucose} mmol/L in {weeks} weeks',
+  'detail.dropout': 'Treatment dropout risk · next 90 days',
+  'detail.dropoutNote':
+    'Heuristic estimate, not a trained model: the layer-2 signals (adherence, missed visits, time since contact, age, whether anything is booked) expressed as a probability.',
+  'chart.projected': 'projected',
   'detail.lead': 'Detected {n} days before the next booked visit',
   'detail.leadNone': 'No visit booked — this patient would not have been seen',
   'detail.daysAgo': '{n} days ago',
@@ -147,6 +158,9 @@ const en: Dict = {
   'cond.DYS': 'Dyslipidemia',
 
   'about.title': 'How this demo works',
+  'about.b0.h': 'Why this problem',
+  'about.b0.b':
+    'In Vietnam non-communicable diseases account for over 70% of the total disease burden and 77% of all deaths. 56.9% of community hypertension cases have never been detected early, and 70% of diabetes patients lack standardized monitoring. The gap is not missing data — it is the absence of a process that reviews it and acts. Sources: WHO Vietnam; National STEPS Survey; General Department of Preventive Medicine, Ministry of Health.',
   'about.b1.h': 'The data is synthetic',
   'about.b1.b':
     '1,240 records generated from a fixed seed. No real patient, no real record. 18 of them carry deliberate risk patterns; the rest are well-controlled.',
@@ -158,7 +172,12 @@ const en: Dict = {
     'A patient can only gain risk points from a named factor, so the screen can always answer “why this person”. Context modifiers (age, comorbidity) only apply when a clinical signal already exists.',
   'about.b4.h': 'What it is not',
   'about.b4.b':
-    'Not a diagnosis, not a medical device, not a replacement for a physician. It is triage and coordination: it orders a worklist and a human decides. The 50–70% administrative-time reduction in our deck is a pilot target to validate, not a measured result.',
+    'Not a diagnosis, not a medical device, not a replacement for a physician. It is triage and coordination: it orders a worklist and a human decides. The 50–70% administrative-time reduction in our deck is a pilot target to validate, not a measured result — and the two outcome targets (fewer complications, lower load on referral hospitals) cannot be shown by a prototype at all. They need a pilot with a control group.',
+  'about.b5.h': 'Where the readings come from',
+  'about.b5.b':
+    'This prototype assumes weekly blood-pressure and glucose values are already synced from commune and home measurement, plus the appointment system. Creating that flow is step 1 of CareBridge (collect & sync) — it is not something the prototype does, and nothing here is connected to a real HIS/EMR. Under today’s visit-only records the series would be far sparser.',
+  'about.team.h': 'Team',
+  'about.team.roles': 'Presentation · content development · presentation design',
   'about.footer': 'Group 05 · UEF Vietnam × South Korea · 2025',
 
   'banner.invisible':
@@ -166,8 +185,15 @@ const en: Dict = {
   'card.noVisit': 'No visit booked',
 
   'sources.label': 'Synced sources',
-  'sources.list': 'HIS/EMR · home BP monitors · appointment system',
+  'sources.list': 'HIS/EMR · commune & home BP / glucose readings · appointment system',
   'sources.sync': 'last sync today {time}',
+
+  'stats.title': 'Chronic disease in Vietnam',
+  'stats.ncd': 'of the total disease burden is NCDs',
+  'stats.deaths': 'of all deaths are NCD-related',
+  'stats.htn': 'of community hypertension never detected early',
+  'stats.dm': 'of diabetes patients lack standardized monitoring',
+  'stats.source': 'WHO Vietnam · National STEPS Survey · MoH Preventive Medicine',
 
   'history.title': 'Nightly scans, last 7 days',
   'history.note': 'Synthetic demo history · runs unattended at 02:00',
@@ -202,7 +228,8 @@ const en: Dict = {
 const ko: Dict = {
   'app.name': 'CareBridge',
   'app.tagline': '데이터를 연결하고, 먼저 살펴봐야 할 사람을 찾아냅니다.',
-  'app.station': 'Bình Thạnh 구 보건소 · 데모',
+  'app.station': 'Bình Thạnh, Phường 11 보건소 · 데모',
+  'app.stationShort': 'Phường 11',
   'app.role': '보건 인력으로 로그인',
 
   'disclaimer': '합성 데이터 · 의사결정 지원 전용 · 진단 기기 아님',
@@ -214,7 +241,8 @@ const ko: Dict = {
   'registry.title': '만성질환 환자 명부',
   'registry.sub': '활성 기록 {n}건. 오늘 먼저 봐야 할 환자는 누구입니까?',
   'registry.hint':
-    '지금의 현실입니다. 데이터는 있지만 어디서 시작해야 하는지 알려주는 것이 없습니다. 기록 하나에 약 6분씩 전부 확인하면 하루 약 {hours}시간의 선별 업무입니다.',
+    '지금의 현실입니다. 데이터는 있지만 어디서 시작해야 하는지 알려주는 것이 없습니다. 기록 하나에 약 6분씩 전부 확인하려면 약 {hours}시간이 필요합니다 — 그래서 아무도 하지 않습니다.',
+  'registry.caseload': '담당 인력 3명 · 1인당 약 {n}건',
   'registry.search': '이름 또는 기록 번호 검색',
   'registry.showing': '{total}건 중 {shown}건 표시',
   'registry.scan': '야간 자동 스캔 실행',
@@ -254,9 +282,12 @@ const ko: Dict = {
   'kpi.flagged': '오늘 밤 선별',
   'kpi.today': '오늘 조치 필요',
   'kpi.reviewed': '기록된 판단',
-  'kpi.workload': '일일 선별 업무량',
+  'kpi.workload': '전수 선별에 드는 시간',
   'kpi.workload.value': '{after}시간 (기존 {before}시간)',
   'kpi.workload.note': '선별 단계만 계산, 기록당 6분 기준.',
+  'kpi.lead': '평균 조기 발견',
+  'kpi.lead.value': '{n}일',
+  'kpi.lead.note': '다음 예약까지 남은 일수 기준.',
 
   'band.critical': '위험',
   'band.high': '높음',
@@ -290,6 +321,12 @@ const ko: Dict = {
   'detail.decision': '판단',
   'detail.notDiagnosis':
     'CareBridge는 진단하지 않고 결정하지 않습니다. 업무 순서를 정하고 근거를 보여줄 뿐이며, 임상적 판단은 보건 인력에게 있습니다.',
+  'detail.projection': '현 추세 유지 시 {weeks}주 후 수축기 {sbp} mmHg 도달',
+  'detail.projectionGlu': '현 추세 유지 시 {weeks}주 후 공복 혈당 {glucose} mmol/L 도달',
+  'detail.dropout': '치료 이탈 위험 · 향후 90일',
+  'detail.dropoutNote':
+    '휴리스틱 추정이며 학습된 모델이 아닙니다. 2계층 신호(복약 순응도·예약 미방문·접촉 단절 기간·연령·예약 유무)를 확률로 환산한 값입니다.',
+  'chart.projected': '예상',
   'detail.lead': '다음 예약보다 {n}일 앞서 발견',
   'detail.leadNone': '예약이 없어 이대로면 내원하지 않았을 환자',
   'detail.daysAgo': '{n}일 전',
@@ -341,6 +378,9 @@ const ko: Dict = {
   'cond.DYS': '이상지질혈증',
 
   'about.title': '이 데모의 작동 방식',
+  'about.b0.h': '왜 이 문제인가',
+  'about.b0.b':
+    '베트남에서 비감염성 질환(NCD)은 전체 질병 부담의 70% 이상, 전체 사망의 77%를 차지합니다. 지역사회 고혈압 사례의 56.9%는 조기에 발견되지 않고, 당뇨 환자의 70%는 표준화된 모니터링과 관리를 받지 못합니다. 부족한 것은 데이터가 아니라, 데이터를 지속적으로 확인하고 행동으로 연결하는 관리 체계입니다. 출처: WHO Vietnam, National STEPS Survey, 베트남 보건부 예방의학국.',
   'about.b1.h': '데이터는 합성 데이터입니다',
   'about.b1.b':
     '고정 시드로 생성한 1,240건입니다. 실제 환자도, 실제 기록도 아닙니다. 이 중 18건에 의도된 위험 패턴이 있고 나머지는 잘 관리되는 환자입니다.',
@@ -352,15 +392,27 @@ const ko: Dict = {
     '위험 점수는 명시된 요인에서만 발생하므로 화면은 항상 "왜 이 사람인가"에 답할 수 있습니다. 나이·동반질환 같은 보정 요인은 임상 신호가 이미 존재할 때만 적용됩니다.',
   'about.b4.h': '아닌 것',
   'about.b4.b':
-    '진단이 아니고, 의료기기가 아니며, 의사를 대체하지 않습니다. 선별과 조정입니다. 발표 자료의 행정시간 50~70% 절감은 측정된 결과가 아니라 파일럿에서 검증할 목표입니다.',
+    '진단이 아니고, 의료기기가 아니며, 의사를 대체하지 않습니다. 선별과 조정입니다. 발표 자료의 행정시간 50~70% 절감은 측정된 결과가 아니라 파일럿에서 검증할 목표입니다. 합병증 감소와 상급병원 부담 감소라는 두 지표는 프로토타입으로는 아예 보일 수 없고, 대조군이 있는 파일럿이 필요합니다.',
+  'about.b5.h': '측정값은 어디서 오는가',
+  'about.b5.b':
+    '이 프로토타입은 코뮌·가정에서 측정한 주 1회 혈압·혈당과 예약 정보가 이미 동기화된 상태를 전제합니다. 그 데이터 흐름을 만드는 것이 CareBridge의 1단계(수집·동기화)이며, 프로토타입이 하는 일은 아닙니다. 실제 HIS/EMR에 연결되어 있지도 않습니다. 방문 시에만 기록되는 현행 방식이라면 이 시계열은 훨씬 드문드문했을 것입니다.',
+  'about.team.h': '팀',
+  'about.team.roles': '발표 · 콘텐츠 개발 · 프레젠테이션 디자인',
   'about.footer': '5조 · UEF 베트남 × 대한민국 · 2025',
 
   'banner.invisible': '이 중 {n}명은 다음 예약이 아예 없습니다 — 현행 방식에서는 아무도 이들에게 연락하지 않습니다.',
   'card.noVisit': '예약 없음',
 
   'sources.label': '연동된 데이터 소스',
-  'sources.list': 'HIS/EMR · 가정용 혈압계 · 예약 시스템',
+  'sources.list': 'HIS/EMR · 코뮌·가정 혈압/혈당 측정 · 예약 시스템',
   'sources.sync': '마지막 동기화 오늘 {time}',
+
+  'stats.title': '베트남 만성질환 현황',
+  'stats.ncd': '전체 질병 부담 중 NCD 비중',
+  'stats.deaths': 'NCD 관련 사망 비율',
+  'stats.htn': '지역사회 고혈압 조기 미발견',
+  'stats.dm': '당뇨 환자 표준 관리 미달',
+  'stats.source': 'WHO Vietnam · National STEPS Survey · 베트남 보건부 예방의학국',
 
   'history.title': '최근 7일 야간 스캔',
   'history.note': '데모용 합성 이력 · 매일 02:00 자동 실행',
@@ -395,7 +447,8 @@ const ko: Dict = {
 const vi: Dict = {
   'app.name': 'CareBridge',
   'app.tagline': 'Kết nối dữ liệu. Ưu tiên đúng người.',
-  'app.station': 'Trạm y tế phường Bình Thạnh · Bản demo',
+  'app.station': 'Trạm y tế Phường 11, Bình Thạnh · Bản demo',
+  'app.stationShort': 'Phường 11',
   'app.role': 'Đăng nhập với vai trò nhân viên y tế',
 
   'disclaimer': 'Dữ liệu mô phỏng · Chỉ hỗ trợ quyết định · Không phải thiết bị chẩn đoán',
@@ -407,7 +460,8 @@ const vi: Dict = {
   'registry.title': 'Danh sách quản lý bệnh mạn tính',
   'registry.sub': '{n} hồ sơ đang hoạt động. Hôm nay cần xem ai trước?',
   'registry.hint':
-    'Đây là thực tế hiện nay: dữ liệu có đủ, nhưng không có gì chỉ ra nên bắt đầu từ đâu. Đọc từng hồ sơ với khoảng 6 phút mỗi hồ sơ là khoảng {hours} giờ sàng lọc mỗi ngày.',
+    'Đây là thực tế hiện nay: dữ liệu có đủ, nhưng không có gì chỉ ra nên bắt đầu từ đâu. Đọc hết từng hồ sơ với khoảng 6 phút mỗi hồ sơ sẽ mất khoảng {hours} giờ — nên thực tế không ai làm.',
+  'registry.caseload': '3 nhân viên phụ trách · khoảng {n} hồ sơ mỗi người',
   'registry.search': 'Tìm theo tên hoặc mã hồ sơ',
   'registry.showing': 'Hiển thị {shown} trong {total}',
   'registry.scan': 'Chạy quét tự động ban đêm',
@@ -447,9 +501,12 @@ const vi: Dict = {
   'kpi.flagged': 'Được đánh dấu đêm nay',
   'kpi.today': 'Cần hành động hôm nay',
   'kpi.reviewed': 'Quyết định đã ghi',
-  'kpi.workload': 'Khối lượng sàng lọc mỗi ngày',
+  'kpi.workload': 'Sàng lọc toàn bộ hồ sơ',
   'kpi.workload.value': '{after} giờ so với {before} giờ',
   'kpi.workload.note': 'Chỉ tính bước sàng lọc, 6 phút mỗi hồ sơ.',
+  'kpi.lead': 'Phát hiện sớm trung bình',
+  'kpi.lead.value': '{n} ngày',
+  'kpi.lead.note': 'So với lịch hẹn kế tiếp.',
 
   'band.critical': 'Nguy kịch',
   'band.high': 'Cao',
@@ -483,6 +540,13 @@ const vi: Dict = {
   'detail.decision': 'Quyết định của bạn',
   'detail.notDiagnosis':
     'CareBridge không chẩn đoán và không quyết định. Nó sắp xếp thứ tự công việc và trình bày lý do — quyết định lâm sàng vẫn thuộc về bạn.',
+  'detail.projection': 'Nếu xu hướng tiếp tục, huyết áp tâm thu đạt {sbp} mmHg sau {weeks} tuần',
+  'detail.projectionGlu':
+    'Nếu xu hướng tiếp tục, đường huyết lúc đói đạt {glucose} mmol/L sau {weeks} tuần',
+  'detail.dropout': 'Nguy cơ bỏ điều trị · 90 ngày tới',
+  'detail.dropoutNote':
+    'Đây là ước lượng theo quy tắc, không phải mô hình đã huấn luyện: các tín hiệu lớp 2 (tuân thủ, bỏ hẹn, thời gian không liên hệ, tuổi, có lịch hẹn hay không) được quy thành xác suất.',
+  'chart.projected': 'dự báo',
   'detail.lead': 'Phát hiện sớm hơn {n} ngày so với lịch hẹn kế tiếp',
   'detail.leadNone': 'Không có lịch hẹn — bệnh nhân này sẽ không được gặp',
   'detail.daysAgo': '{n} ngày trước',
@@ -534,6 +598,9 @@ const vi: Dict = {
   'cond.DYS': 'Rối loạn lipid máu',
 
   'about.title': 'Bản demo này hoạt động thế nào',
+  'about.b0.h': 'Vì sao là vấn đề này',
+  'about.b0.b':
+    'Tại Việt Nam, bệnh không lây nhiễm chiếm hơn 70% tổng gánh nặng bệnh tật và 77% tổng số ca tử vong. 56,9% ca tăng huyết áp trong cộng đồng chưa từng được phát hiện sớm, và 70% bệnh nhân đái tháo đường chưa được theo dõi, quản lý theo chuẩn. Thiếu không phải là dữ liệu, mà là quy trình xem dữ liệu đó thường xuyên và chuyển thành hành động. Nguồn: WHO Việt Nam, National STEPS Survey, Cục Y tế dự phòng — Bộ Y tế.',
   'about.b1.h': 'Dữ liệu là dữ liệu mô phỏng',
   'about.b1.b':
     '1.240 hồ sơ được sinh ra từ một seed cố định. Không có bệnh nhân thật, không có hồ sơ thật. 18 hồ sơ mang mẫu nguy cơ có chủ đích, phần còn lại được kiểm soát tốt.',
@@ -545,7 +612,12 @@ const vi: Dict = {
     'Điểm nguy cơ chỉ đến từ các yếu tố có tên, nên màn hình luôn trả lời được “vì sao là người này”. Yếu tố bối cảnh (tuổi, bệnh đồng mắc) chỉ áp dụng khi đã có dấu hiệu lâm sàng.',
   'about.b4.h': 'Những gì nó không phải',
   'about.b4.b':
-    'Không chẩn đoán, không phải thiết bị y tế, không thay thế bác sĩ. Đây là phân loại và điều phối: nó sắp thứ tự công việc, con người quyết định. Mức giảm 50–70% thời gian hành chính trong bài trình bày là mục tiêu cần kiểm chứng, không phải kết quả đã đo.',
+    'Không chẩn đoán, không phải thiết bị y tế, không thay thế bác sĩ. Đây là phân loại và điều phối: nó sắp thứ tự công việc, con người quyết định. Mức giảm 50–70% thời gian hành chính trong bài trình bày là mục tiêu cần kiểm chứng, không phải kết quả đã đo. Hai chỉ số kết cục — giảm biến chứng và giảm tải cho bệnh viện tuyến trên — thì một bản prototype không thể chứng minh; cần một pilot có nhóm đối chứng.',
+  'about.b5.h': 'Số đo đến từ đâu',
+  'about.b5.b':
+    'Bản demo giả định huyết áp và đường huyết đo mỗi tuần tại cộng đồng và tại nhà, cùng lịch hẹn, đã được đồng bộ sẵn. Tạo ra luồng dữ liệu đó chính là bước 1 của CareBridge (thu thập & đồng bộ) — không phải việc mà prototype này làm, và nó cũng chưa kết nối với HIS/EMR thật. Với cách chỉ ghi nhận khi bệnh nhân đến khám như hiện nay, chuỗi số liệu sẽ thưa hơn nhiều.',
+  'about.team.h': 'Nhóm',
+  'about.team.roles': 'Trình bày · phát triển nội dung · thiết kế trình chiếu',
   'about.footer': 'Nhóm 05 · UEF Việt Nam × Hàn Quốc · 2025',
 
   'banner.invisible':
@@ -553,8 +625,15 @@ const vi: Dict = {
   'card.noVisit': 'Chưa có hẹn',
 
   'sources.label': 'Nguồn dữ liệu đã kết nối',
-  'sources.list': 'HIS/EMR · máy đo huyết áp tại nhà · hệ thống lịch hẹn',
+  'sources.list': 'HIS/EMR · đo huyết áp / đường huyết tại cộng đồng và tại nhà · hệ thống lịch hẹn',
   'sources.sync': 'đồng bộ lần cuối hôm nay {time}',
+
+  'stats.title': 'Bệnh mạn tính tại Việt Nam',
+  'stats.ncd': 'tổng gánh nặng bệnh tật là NCD',
+  'stats.deaths': 'tổng số ca tử vong liên quan NCD',
+  'stats.htn': 'ca tăng huyết áp cộng đồng chưa được phát hiện sớm',
+  'stats.dm': 'bệnh nhân đái tháo đường chưa được quản lý theo chuẩn',
+  'stats.source': 'WHO Việt Nam · National STEPS Survey · Cục Y tế dự phòng, Bộ Y tế',
 
   'history.title': 'Quét ban đêm, 7 ngày gần nhất',
   'history.note': 'Lịch sử mô phỏng cho demo · tự chạy lúc 02:00',

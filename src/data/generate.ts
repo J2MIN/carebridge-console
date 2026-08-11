@@ -12,15 +12,17 @@ import type { CaseSpec, ConditionCode, Patient, Reading } from './types'
 
 export const WEEKS = 12
 
+// One ward station serves one ward, so every patient lives in a neighbourhood
+// cluster (khu phố) of Phường 11, Bình Thạnh — not scattered across the city.
 const WARDS = [
-  'Ward 5, Bình Thạnh',
-  'Ward 12, Gò Vấp',
-  'Ward 4, Phú Nhuận',
-  'Tân Thông Hội Commune, Củ Chi',
-  'An Phú Đông, District 12',
-  'Ward 15, Tân Bình',
-  'Bình Hưng Commune, Bình Chánh',
-  'Ward 7, District 8',
+  'Khu phố 1',
+  'Khu phố 2',
+  'Khu phố 3',
+  'Khu phố 4',
+  'Khu phố 5',
+  'Khu phố 6',
+  'Khu phố 7',
+  'Khu phố 8',
 ]
 
 const FAMILY = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô', 'Dương', 'Lý', 'Trịnh']

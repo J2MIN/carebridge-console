@@ -27,6 +27,8 @@ interface TrendChartProps {
   color: string
   decimals?: number
   unitId: string
+  /** Where the fitted trend lands, and how many weeks ahead. Omitted when no trend fired. */
+  projection?: { value: number; weeks: number } | null
 }
 
 /**
@@ -34,23 +36,32 @@ interface TrendChartProps {
  * projector. Shows the reading trail, the clinical cut-offs it crossed, and the
  * least-squares trend the engine actually used.
  */
-export function TrendChart({ values, thresholds, color, decimals = 0, unitId }: TrendChartProps) {
+export function TrendChart({
+  values,
+  thresholds,
+  color,
+  decimals = 0,
+  unitId,
+  projection = null,
+}: TrendChartProps) {
   const { t } = useT()
   const W = 340
-  const H = 132
+  const H = 138
   const padL = 30
-  const padR = 10
+  const padR = projection ? 34 : 10
   const padT = 12
   const padB = 20
 
-  const all = [...values, ...thresholds.map((s) => s.value)]
+  const all = [...values, ...thresholds.map((s) => s.value), ...(projection ? [projection.value] : [])]
   const lo = Math.min(...all)
   const hi = Math.max(...all)
   const pad = (hi - lo) * 0.18 || 1
   const min = lo - pad
   const max = hi + pad
 
-  const x = (i: number) => padL + (i / (values.length - 1)) * (W - padL - padR)
+  // The x domain leaves room for the projected weeks when there is a projection.
+  const span = values.length - 1 + (projection ? projection.weeks : 0)
+  const x = (i: number) => padL + (i / span) * (W - padL - padR)
   const y = (v: number) => padT + (1 - (v - min) / (max - min)) * (H - padT - padB)
 
   const line = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
@@ -70,7 +81,9 @@ export function TrendChart({ values, thresholds, color, decimals = 0, unitId }: 
   const slope = den ? num / den : 0
   const offset = values.length - n
   const fitFrom = { i: offset, v: meanY - slope * meanX }
-  const fitTo = { i: values.length - 1, v: meanY + slope * meanX }
+  const fitTo = projection
+    ? { i: values.length - 1 + projection.weeks, v: projection.value }
+    : { i: values.length - 1, v: meanY + slope * meanX }
 
   const last = values[values.length - 1]
   const gid = `g-${unitId}`
@@ -121,7 +134,7 @@ export function TrendChart({ values, thresholds, color, decimals = 0, unitId }: 
       <text
         x={x(values.length - 1)}
         y={y(last) - 8}
-        textAnchor="end"
+        textAnchor={projection ? 'middle' : 'end'}
         fontSize="11"
         fontWeight="700"
         fill={color}
@@ -129,10 +142,42 @@ export function TrendChart({ values, thresholds, color, decimals = 0, unitId }: 
         {last.toFixed(decimals)}
       </text>
 
+      {projection && (
+        <g>
+          <circle
+            cx={x(fitTo.i)}
+            cy={y(projection.value)}
+            r="3.6"
+            fill="#0c2434"
+            stroke="#bdeee7"
+            strokeWidth="1.6"
+          />
+          <text
+            x={x(fitTo.i)}
+            y={y(projection.value) - 9}
+            textAnchor="end"
+            fontSize="10.5"
+            fontWeight="700"
+            fill="#bdeee7"
+          >
+            {projection.value.toFixed(decimals)}
+          </text>
+          <text x={W - padR + 3} y={H - 6} textAnchor="end" fontSize="8.5" fill="#8ea9b6">
+            +{projection.weeks}w {t('chart.projected')}
+          </text>
+        </g>
+      )}
+
       <text x={padL} y={H - 6} fontSize="8.5" fill="#64818f">
         {values.length - 1} {t('detail.weeksAgo')}
       </text>
-      <text x={W - padR} y={H - 6} textAnchor="end" fontSize="8.5" fill="#64818f">
+      <text
+        x={projection ? x(values.length - 1) : W - padR}
+        y={H - 6}
+        textAnchor={projection ? 'middle' : 'end'}
+        fontSize="8.5"
+        fill="#64818f"
+      >
         {t('detail.now')}
       </text>
     </svg>

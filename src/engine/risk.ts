@@ -38,6 +38,13 @@ export type RiskBand = 'critical' | 'high' | 'elevated' | 'watch' | 'routine'
 
 export type ActionCode = 'urgent_visit' | 'reminder_call' | 'outreach_call' | 'routine_followup'
 
+/** Where the fitted trend lands if nothing changes. Null per metric when no trend fired. */
+export interface Projection {
+  weeks: number
+  sbp: number | null
+  glucose: number | null
+}
+
 export interface Assessment {
   score: number
   band: RiskBand
@@ -45,7 +52,13 @@ export interface Assessment {
   recommended: ActionCode
   /** Days of head start versus waiting for the next booked visit. */
   leadDays: number | null
+  projection: Projection | null
+  /** Heuristic 90-day treatment-dropout risk, percent. Not a trained model. */
+  dropoutRisk: number
 }
+
+/** How far ahead the fitted trend is extrapolated, in weeks. */
+export const PROJECT_WEEKS = 4
 
 const LAYER: Record<FactorCode, FactorLayer> = {
   bp_trend: 'timeseries',
@@ -104,7 +117,8 @@ export function assess(p: Patient): Assessment {
 
   const window = (acute ? sbp.slice(0, -1) : sbp).slice(-6)
   const sbpSlope = slopePerWeek(window)
-  if (sbpSlope >= 1.8) {
+  const sbpTrend = sbpSlope >= 1.8
+  if (sbpTrend) {
     const weeks = window.length - 1
     add('bp_trend', Math.min(28, sbpSlope * 5.5), {
       delta: Math.round(sbpSlope * weeks),
@@ -119,10 +133,13 @@ export function assess(p: Patient): Assessment {
   else if (latestSbp >= 140) add('bp_level', 8, { sbp: latestSbp, dbp: latestDbp })
 
   const glu = series.map((r) => r.glucose).filter((g): g is number => g !== null)
+  let gluTrend = false
+  let gSlope = 0
   if (glu.length >= 3) {
     const gWindow = glu.slice(-6)
-    const gSlope = slopePerWeek(gWindow)
-    if (gSlope >= 0.22) {
+    gSlope = slopePerWeek(gWindow)
+    gluTrend = gSlope >= 0.22
+    if (gluTrend) {
       const weeks = gWindow.length - 1
       add('glucose_trend', Math.min(22, gSlope * 42), {
         delta: (gSlope * weeks).toFixed(1),
@@ -159,7 +176,50 @@ export function assess(p: Patient): Assessment {
 
   factors.sort((a, b) => b.points - a.points)
 
-  return { score, band, factors, recommended: recommend(factors, band), leadDays: p.daysToNextVisit }
+  // Forward extrapolation of the fitted line — this is the part of the engine
+  // that is genuinely predictive: where the metric lands if nothing changes.
+  // Projected from the end of the window that was fitted, so an acute spike
+  // excluded from the trend is excluded here too.
+  const projection =
+    sbpTrend || gluTrend
+      ? {
+          weeks: PROJECT_WEEKS,
+          sbp: sbpTrend ? Math.min(220, Math.round(window[window.length - 1] + sbpSlope * PROJECT_WEEKS)) : null,
+          glucose: gluTrend
+            ? Math.min(25, Math.round((glu[glu.length - 1] + gSlope * PROJECT_WEEKS) * 10) / 10)
+            : null,
+        }
+      : null
+
+  return {
+    score,
+    band,
+    factors,
+    recommended: recommend(factors, band),
+    leadDays: p.daysToNextVisit,
+    projection,
+    dropoutRisk: dropoutRisk(p),
+  }
+}
+
+/**
+ * Logistic transform of the same layer-2 signals the score already uses
+ * (refill adherence, missed visits, time since contact, age, whether anything
+ * is booked at all), expressed as a 90-day dropout probability.
+ *
+ * The coefficients are hand-set, not fitted to outcome data — the UI says so.
+ * It exists because a ranked list answers "who first" but not "how likely is
+ * this person to disengage", which is the question that drives outreach.
+ */
+function dropoutRisk(p: Patient): number {
+  const z =
+    -2.6 +
+    3.0 * (1 - p.adherence / 100) +
+    0.8 * p.missedVisits +
+    0.008 * p.daysSinceVisit +
+    0.01 * Math.max(0, p.age - 65) +
+    (p.daysToNextVisit === null ? 0.5 : 0)
+  return Math.round(100 / (1 + Math.exp(-z)))
 }
 
 function recommend(factors: Factor[], band: RiskBand): ActionCode {
