@@ -80,8 +80,11 @@ main에 push하면 `.github/workflows/deploy.yml`이 빌드·배포합니다.
 |---|---|
 | `docs/CareBridge_Demo_Script_Korean.docx` | 한국어 시연 대본 — 준비 · 6단계 클릭/대사 · 질의응답 · 사고 대응 |
 | `docs/CareBridge_Demo_Script_Vietnamese.docx` | 베트남어 동일본 |
+| `docs/CareBridge_Presentation_Script_Korean.docx` | **슬라이드 1–13 전체 발표 대본** (한국어) — 시간표 · 슬라이드별 대사 · 시연 · Q&A |
+| `docs/CareBridge_Presentation_Script_Vietnamese.docx` | 베트남어 동일본 |
 
-`scripts/make-scripts.js` 로 생성합니다 (`npm i docx` 후 `node scripts/make-scripts.js`).
+`scripts/make-scripts.js`(시연 대본)와 `scripts/make-presentation-script.js`(전체 발표 대본)로 생성합니다.
+`npm i docx` 후 `node scripts/<파일>.js`.
 
 URL이 바뀌면 `scripts/make-qr.py` 의 `URL` 값을 고치고 다시 실행하면 됩니다.
 
