@@ -74,6 +74,15 @@ main에 push하면 `.github/workflows/deploy.yml`이 빌드·배포합니다.
 | `docs/qr-plain.png` | QR만 (1800×1800) — 문구를 직접 쓰고 싶을 때 |
 | `docs/qr-plain.svg` | 벡터 (PowerPoint 365 / Keynote에서 무손실 확대) |
 
+### 시연 대본 (Word)
+
+| 파일 | 용도 |
+|---|---|
+| `docs/CareBridge_Demo_Script_Korean.docx` | 한국어 시연 대본 — 준비 · 6단계 클릭/대사 · 질의응답 · 사고 대응 |
+| `docs/CareBridge_Demo_Script_Vietnamese.docx` | 베트남어 동일본 |
+
+`scripts/make-scripts.js` 로 생성합니다 (`npm i docx` 후 `node scripts/make-scripts.js`).
+
 URL이 바뀌면 `scripts/make-qr.py` 의 `URL` 값을 고치고 다시 실행하면 됩니다.
 
 > 참고: 별도 저장소 `J2MIN/carebridge`에 이전 버전 CareBridge 데모가
