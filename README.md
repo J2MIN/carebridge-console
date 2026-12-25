@@ -4,6 +4,8 @@ A decision-support prototype that turns 1,240 synthetic chronic-care records int
 
 지역 보건소에서 **오늘 누구를 먼저 살펴봐야 하는지** 근거와 함께 보여주는 웹 프로토타입입니다. 만성질환 환자 기록에서 위험 신호를 찾아 우선순위를 정하고, 조치는 보건 인력이 직접 선택합니다.
 
+**담당: 개발.** 7명이 함께한 베트남·한국 팀 프로젝트에서 이 웹 프로토타입의 개발을 맡았습니다.
+
 **[라이브 데모 열기 →](https://j2min.github.io/carebridge-console/)** (설치·로그인 없음, 한국어 / English / Tiếng Việt)
 
 ![우선순위 목록과 환자별 위험 근거](docs/images/priority-detail.jpg)
@@ -85,4 +87,4 @@ npx esbuild scripts/check-scores.ts --bundle --platform=node --format=esm | node
 
 ## 프로젝트 배경
 
-7명이 함께한 베트남·한국 팀 프로젝트(GII Team 5)의 발표 시연용으로 만들었습니다. 시연 순서와 발표 대본은 [발표·시연 가이드](docs/DEMO_GUIDE.md)에 있습니다.
+GII Team 5의 발표 시연용으로 만들었습니다. 시연 순서와 발표 대본은 [발표·시연 가이드](docs/DEMO_GUIDE.md)에 있습니다.
